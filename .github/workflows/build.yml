@@ -1,0 +1,20 @@
+name: Build Firmware
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: espressif/idf:release-v6.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          idf.py set-target esp32s3
+          idf.py -DBOARD_TYPE=freenove-fnk0104s -DDEFAULT_LANG=ru-RU build
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhi-firmware
+          path: build/xiaozhi.bin
