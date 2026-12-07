@@ -1,6 +1,15 @@
 name: Build Firmware
 on:
   workflow_dispatch:
+    inputs:
+      board:
+        description: 'Модель платы (freenove-fnk0104s = 4.0", freenove-fnk0104b = 2.8")'
+        required: true
+        default: 'freenove-fnk0104s'
+        type: choice
+        options:
+          - freenove-fnk0104s
+          - freenove-fnk0104b
 
 jobs:
   build:
@@ -10,9 +19,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
+        shell: bash
         run: |
-          idf.py set-target esp32s3
-          idf.py -DBOARD_TYPE=freenove-fnk0104s -DDEFAULT_LANG=ru-RU build
+          . /opt/esp/idf/export.sh
+          python -c "import yaml" || pip install pyyaml
+          if [ "${{ inputs.board }}" = "freenove-fnk0104b" ]; then
+            NAME="es3c28p"
+          else
+            NAME="es3c40p"
+          fi
+          python scripts/build.py "${{ inputs.board }}" --name "$NAME" --language ru-RU
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
